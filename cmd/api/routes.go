@@ -12,12 +12,13 @@ func (app *application) routes() http.Handler {
 	mux.NotFound = http.HandlerFunc(app.notFound)
 	mux.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowed)
 
-	mux.HandlerFunc("GET", "/status", app.status)
-
 	// Strava OAuth2
-	mux.HandlerFunc("GET", "/strava/login", app.stravaLogin)
-	mux.HandlerFunc("GET", "/strava/callback", app.stravaCallback)
-	mux.HandlerFunc("GET", "/strava/athlete", app.stravaGetAthlete)
+	mux.HandlerFunc("GET", "/strava/login", app.Login)
+	mux.HandlerFunc("GET", "/strava/callback", app.Callback)
+	mux.HandlerFunc("GET", "/strava/athlete", app.GetAthlete)
+	mux.HandlerFunc("GET", "/strava/activities", app.GetActivities)
+	mux.HandlerFunc("GET", "/strava/activities/:id", app.GetActivityByID)
+	mux.HandlerFunc("GET", "/strava/map", app.GetActivityMap)
 
 	return app.recoverPanic(mux)
 }

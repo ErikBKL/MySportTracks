@@ -35,9 +35,22 @@ func (app *application) stravaCallback(w http.ResponseWriter, r *http.Request) {
 		"token_type", token.TokenType,
 	)
 
-	// Use the token to fetch the authenticated athlete as a quick test.
-	client := app.stravaOAuth.Client(r.Context(), token)
-	resp, err := client.Get("https://www.strava.com/api/v3/athlete")
+	// Store an HTTP client that automatically manages token refresh.
+	app.stravaClient = app.stravaOAuth.Client(r.Context(), token)
+
+	err = response.JSON(w, http.StatusOK, map[string]string{"status": "authenticated"})
+	if err != nil {
+		app.serverError(w, r, err)
+	}
+}
+
+func (app *application) stravaGetAthlete(w http.ResponseWriter, r *http.Request) {
+	if app.stravaClient == nil {
+		app.badRequest(w, r, fmt.Errorf("not authenticated with Strava"))
+		return
+	}
+
+	resp, err := app.stravaClient.Get("https://www.strava.com/api/v3/athlete")
 	if err != nil {
 		app.serverError(w, r, err)
 		return

@@ -17,6 +17,7 @@ func (app *application) routes() http.Handler {
 	// Strava OAuth2
 	mux.HandlerFunc("GET", "/strava/login", app.stravaLogin)
 	mux.HandlerFunc("GET", "/strava/callback", app.stravaCallback)
+	mux.HandlerFunc("GET", "/strava/athlete", app.stravaGetAthlete)
 
 	return app.recoverPanic(mux)
 }

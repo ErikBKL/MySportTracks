@@ -1,17 +1,15 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
-	"runtime/debug"
 	"sync"
 
 	"github.com/joho/godotenv"
 
 	"erikberman.mysportstrack.net/internal/env"
-	"erikberman.mysportstrack.net/internal/version"
 
 	"github.com/lmittmann/tint"
 	"golang.org/x/oauth2"
@@ -26,10 +24,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	err = run(logger)
-	if err != nil {
-		trace := string(debug.Stack())
-		logger.Error(err.Error(), "trace", trace)
+	app := newApp(logger, loadConfig())
+
+	if err := app.run(); err != nil {
+		logger.Error(err.Error())
 		os.Exit(1)
 	}
 }
@@ -46,40 +44,31 @@ type stravaConfig struct {
 }
 
 type application struct {
-	config      config
-	logger      *slog.Logger
-	wg          sync.WaitGroup
-	stravaOAuth *oauth2.Config
+	config       config
+	logger       *slog.Logger
+	wg           sync.WaitGroup
+	stravaOAuth  *oauth2.Config
+	stravaClient *http.Client
 }
 
-func run(logger *slog.Logger) error {
+func (app *application) run() error {
+	return app.serveHTTP()
+}
 
-	cfg := loadConfig()
-
-	showVersion := flag.Bool("version", false, "display version and exit")
-
-	flag.Parse()
-
-	if *showVersion {
-		fmt.Printf("version: %s\n", version.Get())
-		return nil
-	}
-
-	app := &application{
-		config: cfg,
-		logger: logger,
+func newApp(logger *slog.Logger, cfg config) *application {
+	return &application{
+		config:      cfg,
+		logger:      logger,
 		stravaOAuth: loadStravaOAuth(cfg),
 	}
-
-	return app.serveHTTP()
 }
 
 func loadConfig() config {
 	return config{
-		baseURL: env.GetString("BASE_URL", "http://localhost:6699"),
+		baseURL:  env.GetString("BASE_URL", "http://localhost:6699"),
 		httpPort: env.GetInt("HTTP_PORT", 6699),
 		strava: stravaConfig{
-			clientID: env.GetString("STRAVA_CLIENT_ID", ""),
+			clientID:     env.GetString("STRAVA_CLIENT_ID", ""),
 			clientSecret: env.GetString("STRAVA_CLIENT_SECRET", ""),
 		},
 	}

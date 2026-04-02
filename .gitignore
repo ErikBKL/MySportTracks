@@ -1,0 +1,8 @@
+# Dependencies
+node_modules/
+
+# esbuild output (compiled from ui/src/)
+ui/static/js/
+
+# Environment
+.env

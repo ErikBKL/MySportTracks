@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "ui/static/js",
+    "rootDir": "ui/src",
+    "sourceMap": true,
+    "declaration": false,
+    "types": ["leaflet"]
+  },
+  "include": ["ui/src/**/*.ts"],
+  "exclude": ["ui/src/**/*.test.ts", "node_modules"]
+}

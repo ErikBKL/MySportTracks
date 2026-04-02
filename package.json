@@ -1,0 +1,17 @@
+{
+  "name": "mysporttracks-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild ui/src/app.ts --bundle --outfile=ui/static/js/app.js --sourcemap",
+    "watch": "esbuild ui/src/app.ts --bundle --outfile=ui/static/js/app.js --sourcemap --watch",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0",
+    "@types/leaflet": "^1.9.17",
+    "vitest": "^3.1.0",
+    "jsdom": "^26.0.0"
+  }
+}

@@ -18,7 +18,12 @@ func (app *application) routes() http.Handler {
 	mux.HandlerFunc("GET", "/strava/athlete", app.GetAthlete)
 	mux.HandlerFunc("GET", "/strava/activities", app.GetActivities)
 	mux.HandlerFunc("GET", "/strava/activities/:id", app.GetActivityByID)
-	mux.HandlerFunc("GET", "/strava/map", app.GetActivityMap)
+
+	// Frontend API
+	mux.HandlerFunc("GET", "/api/activities/:id/detail", app.GetActivityDetail)
+
+	// Serve static frontend files
+	mux.ServeFiles("/static/*filepath", http.Dir("ui/static"))
 
 	return app.recoverPanic(mux)
 }

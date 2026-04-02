@@ -23,10 +23,19 @@ audit: test
 	go run honnef.co/go/tools/cmd/staticcheck@latest -checks=all,-ST1000,-U1000 ./...
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
-## test: run all tests
+## test: run all tests (Go + TypeScript)
 .PHONY: test
-test:
+test: test/go test/ui
+
+## test/go: run Go tests
+.PHONY: test/go
+test/go:
 	go test -v -race -buildvcs ./...
+
+## test/ui: run TypeScript frontend tests
+.PHONY: test/ui
+test/ui:
+	npx vitest run
 
 ## test/cover: run all tests and display coverage
 .PHONY: test/cover
@@ -49,13 +58,22 @@ tidy:
 	go mod tidy -v
 	go fmt ./...
 
-## build: build the cmd/api application
+## build/ui: compile TypeScript frontend
+.PHONY: build/ui
+build/ui:
+	npx esbuild ui/src/app.ts --bundle --outfile=ui/static/js/app.js --sourcemap
+
+## build: build everything (frontend + Go)
 .PHONY: build
-build:
+build: build/ui
 	go build -o=/tmp/bin/api ./cmd/api
-	
-## run: run the cmd/api application
+
+## run: build and run the application
 .PHONY: run
 run: build
 	/tmp/bin/api
 
+## watch: rebuild frontend on file changes (for development)
+.PHONY: watch
+watch:
+	npx esbuild ui/src/app.ts --bundle --outfile=ui/static/js/app.js --sourcemap --watch

@@ -33,9 +33,10 @@ func main() {
 }
 
 type config struct {
-	baseURL  string
-	httpPort int
-	strava   stravaConfig
+	baseURL       string
+	httpPort      int
+	strava        stravaConfig
+	stravaBaseURL string // Strava API base URL (overridden in tests)
 }
 
 type stravaConfig struct {
@@ -71,6 +72,7 @@ func loadConfig() config {
 			clientID:     env.GetString("STRAVA_CLIENT_ID", ""),
 			clientSecret: env.GetString("STRAVA_CLIENT_SECRET", ""),
 		},
+		stravaBaseURL: env.GetString("STRAVA_BASE_URL", "https://www.strava.com/api/v3"),
 	}
 }
 

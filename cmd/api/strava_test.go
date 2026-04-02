@@ -67,7 +67,8 @@ func TestGetActivityDetail_Success(t *testing.T) {
 	streamsJSON := `{
 		"altitude": {"data": [100, 110, 120]},
 		"distance": {"data": [0, 50, 100]},
-		"latlng":   {"data": [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]}
+		"latlng":   {"data": [[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]},
+		"time":     {"data": [0, 10, 20]}
 	}`
 	srv := fakeStrava(t, activityJSON, streamsJSON)
 	defer srv.Close()
@@ -99,6 +100,11 @@ func TestGetActivityDetail_Success(t *testing.T) {
 	altitude, ok := streams["altitude"].([]any)
 	if !ok || len(altitude) != 3 {
 		t.Errorf("expected altitude to have 3 elements, got %v", streams["altitude"])
+	}
+
+	timeArr, ok := streams["time"].([]any)
+	if !ok || len(timeArr) != 3 {
+		t.Errorf("expected time to have 3 elements, got %v", streams["time"])
 	}
 }
 
@@ -169,7 +175,7 @@ func TestGetActivityDetail_StreamsFailGracefully(t *testing.T) {
 	}
 
 	// Streams should be present but with empty arrays
-	for _, key := range []string{"altitude", "distance", "latlng"} {
+	for _, key := range []string{"altitude", "distance", "latlng", "time"} {
 		arr, ok := streams[key].([]any)
 		if !ok || len(arr) != 0 {
 			t.Errorf("expected empty array for streams.%s, got %v", key, streams[key])

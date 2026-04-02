@@ -12,6 +12,7 @@ export interface Streams {
   latlng: [number, number][];
   altitude: number[];
   distance: number[];
+  time: number[];
   heartrate?: number[];
   watts?: number[];
 }

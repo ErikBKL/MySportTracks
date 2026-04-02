@@ -130,6 +130,7 @@ type streamsPayload struct {
 	Altitude  []any `json:"altitude"`
 	Distance  []any `json:"distance"`
 	LatLng    []any `json:"latlng"`
+	Time      []any `json:"time"`
 	HeartRate []any `json:"heartrate,omitempty"`
 	Watts     []any `json:"watts,omitempty"`
 }
@@ -170,7 +171,7 @@ func (app *application) GetActivityDetail(w http.ResponseWriter, r *http.Request
 	go func() {
 		defer wg.Done()
 		resp, err := app.stravaClient.Get(
-			fmt.Sprintf("%s/activities/%s/streams?keys=altitude,distance,latlng,heartrate,watts&key_by_type=true", baseURL, id),
+			fmt.Sprintf("%s/activities/%s/streams?keys=altitude,distance,latlng,heartrate,watts,time&key_by_type=true", baseURL, id),
 		)
 		if err != nil {
 			strErr = err
@@ -214,6 +215,7 @@ func (app *application) GetActivityDetail(w http.ResponseWriter, r *http.Request
 		Altitude:  []any{},
 		Distance:  []any{},
 		LatLng:    []any{},
+		Time:      []any{},
 		HeartRate: []any{},
 		Watts:     []any{},
 	}
@@ -222,6 +224,7 @@ func (app *application) GetActivityDetail(w http.ResponseWriter, r *http.Request
 		extractStreamData(streams, "altitude", &sp.Altitude)
 		extractStreamData(streams, "distance", &sp.Distance)
 		extractStreamData(streams, "latlng", &sp.LatLng)
+		extractStreamData(streams, "time", &sp.Time)
 		extractStreamData(streams, "heartrate", &sp.HeartRate)
 		extractStreamData(streams, "watts", &sp.Watts)
 	}

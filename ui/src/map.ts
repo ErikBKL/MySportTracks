@@ -31,6 +31,7 @@ export class MapController {
       fillColor: "#ffd166",
       fillOpacity: 1,
       weight: 2,
+      interactive: false,
     });
   }
 
@@ -46,6 +47,14 @@ export class MapController {
       color: "#e63946",
       weight: 4,
       opacity: 0.9,
+      interactive: false,
+    }).addTo(this.map);
+
+    // Invisible wider polyline for comfortable mouse interaction.
+    const hitArea = L.polyline(coords, {
+      weight: 24,
+      opacity: 0,
+      interactive: true,
     }).addTo(this.map);
 
     if (coords.length > 0) {
@@ -72,28 +81,41 @@ export class MapController {
 
     this.map.fitBounds(route.getBounds(), { padding: [30, 30] });
 
-    // Emit hover events when the user interacts with the route.
-    route.on("mousemove", (e: L.LeafletMouseEvent) => {
+    // Emit hover events from the hit-area polyline (wider target area).
+    hitArea.on("mousemove", (e: L.LeafletMouseEvent) => {
       if (this.latlngData.length === 0) return;
       const idx = nearestIndex(e.latlng.lat, e.latlng.lng, this.latlngData);
       this.bus.emit("map:hover", { index: idx });
     });
 
-    route.on("mouseout", () => {
+    hitArea.on("mouseout", () => {
       this.bus.emit("map:hoverEnd", undefined as void);
     });
   }
 
-  /** Show the position marker at the given lat/lng. */
-  highlightPosition(latlng: [number, number]): void {
+  /** Show the position marker at the given lat/lng, optionally with a tooltip. */
+  highlightPosition(latlng: [number, number], tooltip?: string): void {
     this.posMarker.setLatLng(latlng);
     if (!this.map.hasLayer(this.posMarker)) {
       this.posMarker.addTo(this.map);
     }
+    if (tooltip !== undefined) {
+      if (this.posMarker.getTooltip()) {
+        this.posMarker.setTooltipContent(tooltip);
+      } else {
+        this.posMarker.bindTooltip(tooltip, {
+          permanent: true,
+          direction: "top",
+          offset: [0, -12],
+          className: "track-tooltip",
+        });
+      }
+    }
   }
 
-  /** Remove the position marker from the map. */
+  /** Remove the position marker and its tooltip from the map. */
   clearHighlight(): void {
+    this.posMarker.unbindTooltip();
     if (this.map.hasLayer(this.posMarker)) {
       this.map.removeLayer(this.posMarker);
     }

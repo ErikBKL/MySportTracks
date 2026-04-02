@@ -9,6 +9,7 @@ const VALID_RESPONSE: ActivityDetail = {
     latlng: [[38.5, -120.2]],
     altitude: [100],
     distance: [0],
+    time: [0],
   },
 };
 

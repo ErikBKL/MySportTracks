@@ -2,11 +2,12 @@ import { EventBus } from "./eventBus";
 import { fetchActivityDetail } from "./api";
 import { MapController } from "./map";
 import { ElevationChart } from "./charts/elevation";
-import type { AppEventMap } from "./types";
+import { formatTooltip } from "./trackStats";
+import type { AppEventMap, Streams } from "./types";
 
 /** Interfaces for the modules, used by wireEvents for testability. */
 export interface MapModule {
-  highlightPosition(latlng: [number, number]): void;
+  highlightPosition(latlng: [number, number], tooltip?: string): void;
   clearHighlight(): void;
 }
 
@@ -23,14 +24,17 @@ export function wireEvents(
   bus: EventBus<AppEventMap>,
   mapCtrl: MapModule,
   charts: ChartModule[],
-  latlngData: [number, number][],
+  streams: Streams,
 ): void {
+  const latlngData = streams.latlng;
+
   bus.on("map:hover", ({ index }) => {
     for (const chart of charts) {
       chart.highlightIndex(index);
     }
     if (index >= 0 && index < latlngData.length) {
-      mapCtrl.highlightPosition(latlngData[index]);
+      const tooltip = formatTooltip(index, streams);
+      mapCtrl.highlightPosition(latlngData[index], tooltip);
     }
   });
 
@@ -43,7 +47,8 @@ export function wireEvents(
 
   bus.on("chart:hover", ({ index }) => {
     if (index >= 0 && index < latlngData.length) {
-      mapCtrl.highlightPosition(latlngData[index]);
+      const tooltip = formatTooltip(index, streams);
+      mapCtrl.highlightPosition(latlngData[index], tooltip);
     }
     for (const chart of charts) {
       chart.highlightIndex(index);
@@ -92,7 +97,7 @@ async function main(): Promise<void> {
     mapCtrl.loadRoute(data.polyline, data.streams.latlng);
     elevChart.loadData(data.streams.altitude, data.streams.distance);
 
-    wireEvents(bus, mapCtrl, [elevChart], data.streams.latlng);
+    wireEvents(bus, mapCtrl, [elevChart], data.streams);
   } catch (err) {
     console.error("Failed to load activity:", err);
     document.body.textContent = `Error loading activity: ${err}`;
